@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Obsidian Multi-Quote Clipper",
+  "version": "0.1.0",
+  "description": "Collect multiple web quotes into a single Obsidian-ready markdown note.",
+  "permissions": ["storage", "downloads", "tabs", "sidePanel"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "Obsidian Multi-Quote Clipper",
+    "default_icon": {
+      "16": "image.png",
+      "32": "image.png",
+      "48": "image.png",
+      "128": "image.png"
+    }
+  },
+  "icons": {
+    "16": "image.png",
+    "32": "image.png",
+    "48": "image.png",
+    "128": "image.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "all_frames": true,
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

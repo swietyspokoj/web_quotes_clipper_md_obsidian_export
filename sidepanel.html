@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="image.png" />
+    <title>Obsidian Multi-Quote Clipper</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e111b;
+        --bg-2: #121628;
+        --panel: #181c30;
+        --panel-2: #1d223a;
+        --border: rgba(148, 163, 184, 0.2);
+        --text: #eef2ff;
+        --muted: #a5b4fc;
+        --muted-2: #94a3b8;
+        --accent: #8b5cf6;
+        --accent-2: #a78bfa;
+        --danger: #f87171;
+        --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Fira Sans", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(120% 80% at 10% 10%, rgba(139, 92, 246, 0.16), transparent 50%),
+          radial-gradient(80% 60% at 90% 0%, rgba(59, 130, 246, 0.12), transparent 45%),
+          var(--bg);
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        padding: 14px;
+        gap: 12px;
+        animation: panelIn 0.4s ease;
+      }
+
+      @keyframes panelIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      header {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(30, 41, 59, 0.6));
+        border: 1px solid var(--border);
+        padding: 12px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+      }
+
+      header h1 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        letter-spacing: 0.4px;
+      }
+
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .card {
+        background: linear-gradient(180deg, rgba(24, 28, 48, 0.9), rgba(16, 20, 36, 0.9));
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+      }
+
+      .note-meta label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .note-meta input {
+        background: var(--panel-2);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+        transition: border 0.2s ease;
+      }
+
+      .note-meta input:focus {
+        border: 1px solid var(--accent);
+      }
+
+      .source-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--muted-2);
+      }
+
+      .source-row span:last-child {
+        color: var(--text);
+        word-break: break-all;
+        text-align: right;
+        flex: 1;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .section-header h2 {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: 0.3px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .section-header .count {
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(139, 92, 246, 0.2);
+        color: var(--text);
+      }
+
+      #clips-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: clamp(140px, 24vh, 240px);
+        overflow-y: auto;
+        padding-right: 4px;
+        margin-right: -4px;
+      }
+
+      .clip-item {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        animation: clipIn 0.3s ease;
+      }
+
+      @keyframes clipIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .clip-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 11px;
+        color: var(--muted-2);
+      }
+
+      .clip-text {
+        font-size: 13px;
+        color: var(--text);
+        line-height: 1.4;
+        max-height: 76px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+      }
+
+      .clip-tags {
+        display: flex;
+      }
+
+      .tag-input {
+        width: 100%;
+        background: rgba(18, 22, 40, 0.8);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 10px;
+        color: var(--text);
+        font-size: 12px;
+        outline: none;
+      }
+
+      .tag-input:focus {
+        border-color: rgba(139, 92, 246, 0.6);
+      }
+
+      .clip-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border 0.2s ease;
+        background: var(--panel-2);
+        color: var(--text);
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn.primary {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.8), rgba(79, 70, 229, 0.9));
+        border-color: rgba(139, 92, 246, 0.6);
+      }
+
+      .btn.ghost {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--muted);
+      }
+
+      .btn.danger {
+        background: rgba(248, 113, 113, 0.16);
+        border-color: rgba(248, 113, 113, 0.6);
+        color: #fecaca;
+      }
+
+      .btn.small {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+
+      .empty {
+        font-size: 12px;
+        color: var(--muted-2);
+        text-align: center;
+        padding: 14px 8px;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+      }
+
+      .preview pre {
+        margin: 0;
+        background: #0b0e18;
+        border-radius: 12px;
+        padding: 10px;
+        font-family: "Fira Code", "Consolas", monospace;
+        font-size: 11px;
+        color: #c7d2fe;
+        overflow: auto;
+        max-height: 200px;
+        white-space: pre-wrap;
+      }
+
+      .icon-btn {
+        position: relative;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        cursor: pointer;
+        transition: border 0.2s ease, transform 0.2s ease;
+      }
+
+      .icon-btn:hover {
+        transform: translateY(-1px);
+        border-color: rgba(139, 92, 246, 0.5);
+      }
+
+      .icon-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 1.8;
+      }
+
+      .icon-btn.copied {
+        border-color: var(--accent);
+      }
+
+      .icon-btn.copied svg {
+        stroke: var(--accent-2);
+      }
+
+      .icon-btn.copied::after {
+        content: "Copied";
+        position: absolute;
+        top: -28px;
+        right: 0;
+        background: #1f1b2e;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 6px;
+        font-size: 10px;
+        white-space: nowrap;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        position: sticky;
+        bottom: 10px;
+        background: rgba(14, 17, 27, 0.88);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 8px;
+        z-index: 5;
+      }
+
+      @media (max-width: 480px) {
+        .app {
+          padding: 14px;
+        }
+
+        header h1 {
+          font-size: 16px;
+        }
+
+        .actions {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>Obsidian Multi-Quote Clipper</h1>
+        <p>Collect multiple quotes, keep the highlights, and export to Obsidian.</p>
+      </header>
+
+      <section class="card note-meta">
+        <label>
+          Note Title
+          <input id="note-title" type="text" placeholder="Untitled Clipping Note" />
+        </label>
+        <div class="source-row">
+          <span>Source URL</span>
+          <span id="source-url">-</span>
+        </div>
+      </section>
+
+      <section class="card clips">
+        <div class="section-header">
+          <h2>Clips</h2>
+          <span class="count" id="clip-count">0</span>
+        </div>
+        <div id="clips-list"></div>
+        <div id="empty-state" class="empty">Select text on a page and click "Add to Note".</div>
+      </section>
+
+      <section class="card preview">
+        <div class="section-header">
+          <h2>Markdown Preview</h2>
+          <button class="icon-btn" id="copy-md-btn" type="button" title="Copy Markdown" aria-label="Copy Markdown">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="10" height="10" rx="2"></rect>
+              <rect x="5" y="5" width="10" height="10" rx="2"></rect>
+            </svg>
+          </button>
+        </div>
+        <pre id="markdown-preview"></pre>
+      </section>
+
+      <section class="actions">
+        <button class="btn primary" id="save-btn">Save to Vault</button>
+        <button class="btn" id="obsidian-btn">Open in Obsidian</button>
+        <button class="btn ghost" id="reset-btn">Reset</button>
+      </section>
+    </div>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
